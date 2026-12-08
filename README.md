@@ -116,7 +116,3 @@ This is an academic project, not production software. Before any real use:
 - The app deletes and recreates its database on startup, so nothing persists between runs.
 - The ledger lives in a single SQLite database, so it is tamper-evident but not decentralized. Anyone with database access can rewrite the whole chain consistently.
 - Add CSRF protection and an upload size and type policy.
-
-## License
-
-See [LICENSE](LICENSE).
