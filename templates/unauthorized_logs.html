@@ -24,11 +24,7 @@
                             <td>{{ log.ip_address }}</td>
                             <td>{{ log.timestamp }}</td>
                             <td>
-                                {% if log.status == 'Failed' %}
-                                    <span class="badge bg-danger">Failed</span>
-                                {% else %}
-                                    <span class="badge bg-success">Success</span>
-                                {% endif %}
+                                <span class="badge bg-danger">{{ log.status }}</span>
                             </td>
                         </tr>
                     {% endfor %}

@@ -1,4 +1,9 @@
-# ✅ FOR: EvidanceSystem_blockchain - With User Auth, RBAC, and Unauthorized Alert + Evidence Category Support + Enhanced UI Ready + Digital Signature Verification + Smart Contract Enforcement + PDF Report Export (Ready)
+"""Forensic Evidence Protection System using a blockchain-style ledger.
+
+Flask app with role-based access (admin / collector / police), SHA-256 evidence
+hashing, a hash-linked block chain, digital signatures, smart-contract rules,
+unauthorized-access logging and PDF report export.
+"""
 
 import os
 import datetime
@@ -7,13 +12,15 @@ import json
 from flask import Flask, request, render_template, redirect, url_for, flash, session, send_file
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.utils import secure_filename
 from functools import wraps
 import io
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import letter
 
 app = Flask(__name__)
-app.secret_key = os.urandom(16)
+# Set SECRET_KEY in the environment for sessions that survive restarts.
+app.secret_key = os.environ.get('SECRET_KEY') or os.urandom(32)
 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///blockchain.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
@@ -75,6 +82,27 @@ def login_required(role=None):
 # --- Utility Functions ---
 def generate_signature(data):
     return hashlib.sha512(data.encode()).hexdigest()
+
+def compute_block_hash(timestamp, evidence_hash, previous_hash, nonce, category):
+    payload = f"{timestamp}|{evidence_hash}|{previous_hash}|{nonce}|{category}"
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+def is_chain_valid():
+    """Re-compute every block hash and check each block links to the one before it."""
+    previous_hash = '0'
+    for block in BlockModel.query.order_by(BlockModel.index.asc()).all():
+        expected = compute_block_hash(block.timestamp, block.evidence_hash,
+                                      block.previous_hash, block.nonce, block.category)
+        if block.previous_hash != previous_hash or block.block_hash != expected:
+            return False
+        previous_hash = block.block_hash
+    return True
+
+def flash_chain_status():
+    if is_chain_valid():
+        flash("Blockchain integrity verified: no tampering detected.", "success")
+    else:
+        flash("WARNING: blockchain integrity check failed - records may have been tampered with.", "danger")
 
 def generate_smart_contract(evidence_hash, category, uploader):
     contract = {
@@ -154,6 +182,9 @@ def register():
         username = request.form['username']
         password = request.form['password']
         role = request.form['role']
+        if role not in ('collector', 'police'):
+            flash('Invalid role selected.', 'danger')
+            return render_template('register.html')
         existing_user = User.query.filter_by(username=username).first()
         if existing_user:
             flash('Username already exists.', 'warning')
@@ -211,7 +242,11 @@ def upload_evidence():
             flash('No selected file', 'warning')
             return redirect(request.url)
 
-        file_path = os.path.join(app.config['UPLOAD_FOLDER'], file.filename)
+        filename = secure_filename(file.filename)
+        if not filename:
+            flash('Invalid file name', 'warning')
+            return redirect(request.url)
+        file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
         file.save(file_path)
 
         category = request.form['category']
@@ -232,7 +267,7 @@ def upload_evidence():
             evidence_hash=file_hash,
             previous_hash=previous_hash,
             nonce=0,
-            block_hash=file_hash,
+            block_hash=compute_block_hash(timestamp, file_hash, previous_hash, 0, category),
             category=category,
             uploader_id=session.get('user_id'),
             digital_signature=digital_signature,
@@ -255,12 +290,14 @@ def my_evidence():
 @app.route('/view-evidence')
 @login_required(role='police')
 def view_evidence():
+    flash_chain_status()
     blocks = BlockModel.query.order_by(BlockModel.index.asc()).all()
     return render_template('view_evidence.html', blocks=blocks, verify_signature=verify_signature)
 
 @app.route('/admin/all-evidence')
 @login_required(role='admin')
 def admin_all_evidence():
+    flash_chain_status()
     category = request.args.get('category')
     if category:
         blocks = BlockModel.query.filter_by(category=category).order_by(BlockModel.index.asc()).all()
@@ -303,4 +340,5 @@ if __name__ == '__main__':
 
         db.session.commit()
 
-    app.run(debug=True)
+    # Debug mode is off by default; enable locally with FLASK_DEBUG=1.
+    app.run(debug=os.environ.get('FLASK_DEBUG') == '1')
