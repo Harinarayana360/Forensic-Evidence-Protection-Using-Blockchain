@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Evidence{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center mb-4 text-success">📤 Upload New Evidence</h2>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+          <ul class="list-unstyled mb-0">
+            {% for message in messages %}
+              <li>{{ message }}</li>
+            {% endfor %}
+          </ul>
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="card shadow-lg rounded p-4">
+        <form method="POST" enctype="multipart/form-data">
+            <div class="mb-4">
+                <label for="file" class="form-label">Select File:</label>
+                <input type="file" name="file" id="file" class="form-control" required>
+            </div>
+
+            <div class="mb-4">
+                <label for="category" class="form-label">Category:</label>
+                <select name="category" id="category" class="form-select" required>
+                    <option value="" disabled selected>-- Select Category --</option>
+                    <option value="Education">Education</option>
+                    <option value="Business">Business</option>
+                    <option value="Government">Government</option>
+                </select>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary btn-lg">Upload Evidence</button>
+            </div>
+        </form>
+    </div>
+
+    <br>
+    <div class="text-center mt-4">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-lg">← Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+    /* Container */
+    .container {
+        max-width: 800px;
+        margin-top: 80px;
+    }
+
+    /* Heading */
+    h2 {
+        font-size: 2rem;
+        font-weight: 600;
+    }
+
+    /* Form Styling */
+    .form-label {
+        font-size: 1.1rem;
+        font-weight: bold;
+    }
+
+    .form-control, .form-select {
+        border-radius: 8px;
+        height: 45px;
+    }
+
+    .form-control:focus, .form-select:focus {
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        border-color: #007bff;
+    }
+
+    /* Button Styling */
+    .btn-primary {
+        background-color: #007bff;
+        border-color: #007bff;
+        font-size: 1.1rem;
+        padding: 12px;
+    }
+
+    .btn-primary:hover {
+        background-color: #0056b3;
+        border-color: #0056b3;
+    }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        border-color: #6c757d;
+        padding: 12px 24px;
+        font-size: 1.1rem;
+        border-radius: 8px;
+    }
+
+    .btn-secondary:hover {
+        background-color: #5a6268;
+        border-color: #545b62;
+    }
+
+    /* Alert Styling */
+    .alert {
+        font-size: 1rem;
+        border-radius: 8px;
+    }
+
+    /* Card Styling */
+    .card {
+        background-color: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .mb-4 {
+        margin-bottom: 1.5rem;
+    }
+
+    .mt-4 {
+        margin-top: 1.5rem;
+    }
+
+    .d-grid {
+        margin-top: 20px;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}View Evidence{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center mb-4 text-info">👮 Evidence Records (Read-Only)</h2>
+
+    {% if blocks %}
+        <div class="card shadow-lg p-4 rounded">
+            <table class="table table-striped table-bordered table-hover">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>Index</th>
+                        <th>Timestamp</th>
+                        <th>Hash</th>
+                        <th>Previous Hash</th>
+                        <th>Category</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for block in blocks %}
+                        <tr>
+                            <td>{{ block.index }}</td>
+                            <td>{{ block.timestamp }}</td>
+                            <td>{{ block.evidence_hash }}</td>
+                            <td>{{ block.previous_hash }}</td>
+                            <td>{{ block.category }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-warning text-center" role="alert">
+            No evidence found.
+        </div>
+    {% endif %}
+
+    <div class="text-center mt-4">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-lg">← Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+    /* Container Styling */
+    .container {
+        max-width: 1000px;
+    }
+
+    /* Table Styling */
+    .table {
+        background-color: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .thead-dark {
+        background-color: #343a40;
+        color: white;
+    }
+
+    .table-striped tbody tr:nth-child(odd) {
+        background-color: #f8f9fa;
+    }
+
+    .table-bordered td, .table-bordered th {
+        border: 1px solid #dee2e6;
+    }
+
+    /* Button Styling */
+    .btn-secondary {
+        background-color: #6c757d;
+        border-color: #6c757d;
+        padding: 12px 24px;
+        font-size: 1.1rem;
+        border-radius: 8px;
+    }
+
+    .btn-secondary:hover {
+        background-color: #5a6268;
+        border-color: #545b62;
+    }
+
+    /* Card Styling */
+    .card {
+        background-color: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Alert Styling */
+    .alert {
+        font-size: 1.1rem;
+        border-radius: 8px;
+    }
+
+    /* Heading Styling */
+    h2 {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #17a2b8;
+    }
+
+    .text-center {
+        margin-top: 20px;
+    }
+
+</style>
+{% endblock %}

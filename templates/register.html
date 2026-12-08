@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-4">
+    <div class="card shadow p-4 rounded">
+      <h3 class="text-center mb-4">Register</h3>
+      <form method="POST">
+        <div class="mb-3">
+          <label class="form-label">Username</label>
+          <input type="text" class="form-control" name="username" required placeholder="Enter your username">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-control" name="password" required placeholder="Enter your password">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Role</label>
+          <select name="role" class="form-select" required>
+            <option value="collector">Collector</option>
+            <option value="police">Police</option>
+          </select>
+        </div>
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary btn-lg">Register</button>
+        </div>
+      </form>
+      <p class="mt-4 text-center">Already have an account? <a href="{{ url_for('login') }}" class="text-primary">Login here</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+<style>
+  /* Body styling */
+  body {
+    background-color: #f4f4f4;
+    font-family: 'Arial', sans-serif;
+  }
+
+  /* Card styling */
+  .card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  }
+
+  .card-header {
+    background-color: #007bff;
+    color: white;
+    text-align: center;
+    padding: 15px;
+    border-radius: 10px 10px 0 0;
+  }
+
+  /* Form input styling */
+  .form-control, .form-select {
+    border-radius: 8px;
+    border: 1px solid #ced4da;
+    padding: 12px;
+  }
+
+  .form-control:focus, .form-select:focus {
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    border-color: #007bff;
+  }
+
+  /* Button Styling */
+  .btn-primary {
+    background-color: #007bff;
+    border-color: #007bff;
+    font-size: 1.1rem;
+    padding: 12px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary:hover {
+    background-color: #0056b3;
+    border-color: #0056b3;
+  }
+
+  /* Link Styling */
+  .text-center a {
+    text-decoration: none;
+    color: #007bff;
+    font-weight: 600;
+  }
+
+  .text-center a:hover {
+    text-decoration: underline;
+    color: #0056b3;
+  }
+
+  /* Margin adjustments */
+  .mb-4 {
+    margin-bottom: 2rem;
+  }
+
+  .mt-4 {
+    margin-top: 1rem;
+  }
+
+  .container {
+    max-width: 500px;
+    margin-top: 80px;
+  }
+
+  /* Error message styling */
+  .alert {
+    color: red;
+    font-size: 0.9rem;
+    margin-top: 10px;
+  }
+</style>
+{% endblock %}
